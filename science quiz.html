@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Little Science Quiz</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: Arial, sans-serif;
+      color: #203040;
+      background: #f2f8ff;
+    }
+
+    main {
+      max-width: 620px;
+      margin: 24px auto;
+      padding: 24px;
+      background: white;
+      border: 2px solid #c9def4;
+      border-radius: 14px;
+    }
+
+    h1 { margin-top: 0; color: #174d7a; }
+    .picture { text-align: center; font-size: 64px; padding: 12px; }
+    .question { font-size: 1.35rem; line-height: 1.4; }
+    .answers { display: grid; gap: 10px; margin: 20px 0; }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      padding: 12px 16px;
+      border: 1px solid #8eb5dc;
+      border-radius: 8px;
+      background: #eef6ff;
+      color: #203040;
+      text-align: left;
+    }
+
+    button:hover { background: #dceeff; }
+    button:disabled { cursor: default; }
+    #message { min-height: 1.5em; font-weight: bold; }
+    #next { background: #1b639b; color: white; text-align: center; border: 0; }
+    #next[hidden] { display: none; }
+    .small { color: #526777; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>🔬 Little Science Quiz</h1>
+    <p class="small">Choose the best answer. There are 8 questions.</p>
+    <div class="picture" id="picture" aria-hidden="true"></div>
+    <p id="progress" class="small"></p>
+    <p class="question" id="question"></p>
+    <div class="answers" id="answers"></div>
+    <p id="message" aria-live="polite"></p>
+    <button id="next" hidden>Next question</button>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        picture: "🍎",
+        question: "Who is famous for describing the law of gravity?",
+        answers: ["Isaac Newton", "Albert Einstein", "Charles Darwin"],
+        correct: 0
+      },
+      {
+        picture: "☀️",
+        question: "What star gives Earth light and warmth?",
+        answers: ["The Moon", "The Sun", "Polaris"],
+        correct: 1
+      },
+      {
+        picture: "💧",
+        question: "What is water made from?",
+        answers: ["Hydrogen and oxygen", "Iron and gold", "Sand and salt"],
+        correct: 0
+      },
+      {
+        picture: "🌱",
+        question: "What do most plants need to grow?",
+        answers: ["Sunlight and water", "Candy and juice", "Rocks and toys"],
+        correct: 0
+      },
+      {
+        picture: "🌍",
+        question: "What planet do we live on?",
+        answers: ["Mars", "Earth", "Jupiter"],
+        correct: 1
+      },
+      {
+        picture: "🫁",
+        question: "Which body part helps us breathe?",
+        answers: ["Lungs", "Stomach", "Knees"],
+        correct: 0
+      },
+      {
+        picture: "🧲",
+        question: "What can a magnet attract?",
+        answers: ["Some metal objects", "Paper clouds", "Water"],
+        correct: 0
+      },
+      {
+        picture: "🦋",
+        question: "What does a caterpillar become?",
+        answers: ["A butterfly", "A fish", "A bird"],
+        correct: 0
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+
+    const picture = document.getElementById("picture");
+    const progress = document.getElementById("progress");
+    const questionText = document.getElementById("question");
+    const answersBox = document.getElementById("answers");
+    const message = document.getElementById("message");
+    const nextButton = document.getElementById("next");
+
+    function showQuestion() {
+      const item = questions[current];
+
+      picture.textContent = item.picture;
+      progress.textContent = `Question ${current + 1} of ${questions.length}`;
+      questionText.textContent = item.question;
+      message.textContent = "";
+      nextButton.hidden = true;
+      answersBox.replaceChildren();
+
+      item.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.textContent = answer;
+        button.addEventListener("click", () => chooseAnswer(index));
+        answersBox.append(button);
+      });
+    }
+
+    function chooseAnswer(index) {
+      const item = questions[current];
+
+      [...answersBox.children].forEach(button => {
+        button.disabled = true;
+      });
+
+      if (index === item.correct) {
+        score++;
+        message.textContent = "Correct! Great job!";
+      } else {
+        message.textContent = `Good try! The answer is ${item.answers[item.correct]}.`;
+      }
+
+      nextButton.textContent =
+        current === questions.length - 1 ? "See my score" : "Next question";
+      nextButton.hidden = false;
+    }
+
+    nextButton.addEventListener("click", () => {
+      current++;
+
+      if (current < questions.length) {
+        showQuestion();
+      } else {
+        picture.textContent = "🏆";
+        progress.textContent = "Quiz complete!";
+        questionText.textContent =
+          `You got ${score} out of ${questions.length} correct.`;
+        answersBox.replaceChildren();
+        message.textContent = "Thanks for playing!";
+        nextButton.hidden = true;
+      }
+    });
+
+    showQuestion();
+  </script>
+</body>
+</html>
